@@ -7,6 +7,8 @@ import { useEffect, useState } from 'react';
 import PlayerService from '@/service/PlayerService';
 import playerCardImg from '../assets/playerCard.jpeg'
 import pcllogo from '../assets/pcllogo.png'
+import PDFCreator from './PDFCreator';
+import TeamService from '@/service/TeamService';
 
 
 const PlayerList = () => {
@@ -15,12 +17,33 @@ const PlayerList = () => {
     const [soldCount, setSoldCount] = useState(0);
     const [unSoldCount, setUnSoldCount] = useState(0);
     const [pendingCount, setPendingCount] = useState(0);
+    const [selectedTeamName, setSelectedTeamName] = useState('')
+        const [selectedTeamId, setSelectedTeamId] = useState('')
+
+    const [allTeams, setAllTeams] = useState<any>();
+
 
   useEffect(() => {
     
     GetAllPlayers();
+    GetAllTeams();
   }, []);
 
+
+  useEffect(() => {
+  if (selectedTeamId) {
+    setSelectedTeamId(selectedTeamId)
+    console.log("Team selected:", selectedTeamId);
+    GetAllPlayers();
+  }
+}, [selectedTeamId]);
+
+  const GetAllTeams = () =>{
+        TeamService().getAllTeams().then((response:any)=>{
+            setAllTeams(response?.data)
+        })
+    }
+    
   const capitalizeFirst = (str: any) => {
     if (!str) return "";
     str = str.toLowerCase();
@@ -55,8 +78,21 @@ const PlayerList = () => {
         }
     };
 
+        const handleChange = (event: React.ChangeEvent<HTMLSelectElement>) =>{
+        console.log("selectedItem-- ", event.target.value);
+        setSelectedTeamId(event.target.value);
+        allTeams.forEach((element:any) => {
+            if(element.id ==  event.target.value){
+                console.log("elem== ", element.team_name)
+            setSelectedTeamName(element.team_name)
+            }
+        });
+    }
+
   return (
+    
     <div className="min-h-screen bg-background">
+
       {/* Hero Section */}
       <section className="gradient-hero text-primary-foreground py-8 sm:py-12">
         <div className="container mx-auto px-4">
@@ -69,18 +105,65 @@ const PlayerList = () => {
                 {players ? players.length : 0} {players &&players.length === 1 ? 'player' : 'players'} registered for auction
               </p>
             </div>
-             <Link to="/register" className="w-3/4 sm:w-auto">
+             {/* <Link to="/register" className="w-3/4 sm:w-auto">
               <Button className="w-full sm:w-auto h-10 sm:h-12 px-4 sm:px-6 text-sm sm:text-base font-semibold bg-secondary text-secondary-foreground hover:bg-secondary/90 shadow-gold">
                 <UserPlus className="w-4 h-4 sm:w-5 sm:h-5 mr-2" />
                 Register New Player
               </Button>
-            </Link> 
+            </Link>  */}
           </div>
+
+          <div className="flex flex-col sm:flex-row items-center sm:gap-6">
+
+     <select
+  value={selectedTeamId}
+  onChange={handleChange}
+  className="
+    w-full
+    md:w-64
+    px-4
+    py-2
+    rounded-lg
+    gradient-hero
+    text-white
+    font-semibold
+    border
+    border-white/20
+    shadow-lg
+    focus:outline-none
+    focus:ring-2
+    focus:ring-white/50
+    cursor-pointer
+  "
+>
+  <option value="" className="text-black bg-white">
+    -- Select Team --
+  </option>
+
+  {allTeams?.map((team: any) => (
+    <option
+      key={team.id}
+      value={team.id}
+      className="text-black bg-white"
+    >
+      {team.team_name}
+    </option>
+  ))}
+</select>
+
+
+      {/* <PDFCreator playerList={players} teamName={selectedTeamName}/> */}
+
+      </div>
+
         </div>
       </section>
 
       {/* Player Grid */}
+      
       <section className="container mx-auto px-4 py-6 sm:py-10">
+
+        
 
         {isLoading && (
           <div className="flex flex-col items-center justify-center py-12 sm:py-20 text-center animate-fade-in">

@@ -9,6 +9,11 @@ import Index from "./pages/Index";
 import PlayerRegister from "./pages/PlayerRegister";
 import NotFound from "./pages/NotFound";
 import PlayerList from "./pages/PlayerList";
+import LiveAuctionPlayerCard from "./pages/Auction";
+import AuctionPlayerPage from "./pages/AuctionControlCenter";
+import PlayerDisplay from "./pages/PlayerDisplay";
+import TeamRegistration from "./pages/TeamRegistration";
+import TeamList from "./pages/TeamList";
 
 const queryClient = new QueryClient();
 
@@ -26,6 +31,13 @@ const App = () => (
               <Route path="/register" element={<PlayerRegister />} />
               <Route path="/players" element={<PlayerList />} />
               <Route path="*" element={<NotFound />} />
+              <Route path="/auction" element={<LiveAuctionPlayerCard/>} />
+              <Route path="/control-center" element={<AuctionPlayerPage/>} />
+              <Route path="/player-display" element={<PlayerDisplay/>} />
+              <Route path="/team-register" element={<TeamRegistration/>} />
+              <Route path="/teams" element={<TeamList/>} />
+              
+              
             </Routes>
           </div>
         </BrowserRouter>
