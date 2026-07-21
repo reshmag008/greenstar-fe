@@ -8,7 +8,7 @@ import TeamService from '@/service/TeamService';
 const TeamList: React.FC = () => {
 
     const [allTeams, setAllTeams] = useState<any>([])
-
+const [isLoading, setIsLoading] = useState(true);
     useEffect(()=>{
         GetAllTeams();
     },[])
@@ -16,6 +16,7 @@ const TeamList: React.FC = () => {
     const GetAllTeams = () =>{
         TeamService().getAllTeams().then((response:any)=>{
             setAllTeams(response?.data)
+            setIsLoading(false)
         })
     }
 
@@ -88,8 +89,22 @@ const TeamList: React.FC = () => {
           ))}
         </div>
 
+        {isLoading && (
+          <div className="flex flex-col items-center justify-center py-12 sm:py-20 text-center animate-fade-in">
+            <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-muted flex items-center justify-center mb-4 sm:mb-6">
+              <Users className="w-10 h-10 sm:w-12 sm:h-12 text-muted-foreground/50" />
+            </div>
+            <h2 className="font-heading font-bold text-xl sm:text-2xl text-foreground mb-2">
+              Loading Registered Teams...
+            </h2>
+            <div className="flex justify-center ">
+              <div className="w-8 h-8 border-4 border-gray-300 border-t-blue-500 rounded-full animate-spin"></div>
+            </div>
+          </div>
+        )}
+
         {/* Empty State */}
-        {allTeams.length === 0 && (
+        {!isLoading && allTeams.length === 0 && (
           <div className="bg-white rounded-2xl shadow-lg p-16 text-center">
             <Users
               size={70}

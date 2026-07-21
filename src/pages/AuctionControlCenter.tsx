@@ -223,7 +223,7 @@ const AuctionPlayerPage: React.FC = () => {
         setBidFlow([]);
         setBidAmount(0);
         setCurrentBidTeam({})
-        if (response.data && response.data.player_count != TOTAL_PLAYER) {
+        if (response.data && response.data.player_count === TOTAL_PLAYER) {
           localStorage.setItem("team_complete",JSON.stringify(response.data))
           InvokeTeamComplete(response.data)
           setOpenPopUp(true);
