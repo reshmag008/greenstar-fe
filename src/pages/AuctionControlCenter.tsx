@@ -223,7 +223,7 @@ const AuctionPlayerPage: React.FC = () => {
         setBidFlow([]);
         setBidAmount(0);
         setCurrentBidTeam({})
-        if (response.data && response.data.player_count === TOTAL_PLAYER) {
+        if (response.data && response.data.player_count != TOTAL_PLAYER) {
           localStorage.setItem("team_complete",JSON.stringify(response.data))
           InvokeTeamComplete(response.data)
           setOpenPopUp(true);
@@ -298,8 +298,28 @@ const AuctionPlayerPage: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-slate-100 p-4 md:p-6">
+
+     
+
       {/* Player Section */}
       <div className="bg-white rounded-2xl shadow-lg p-6">
+
+        {isLoading && (
+
+       <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50">
+  <div className="bg-white rounded-2xl shadow-2xl p-8 flex flex-col items-center">
+
+    <div className="w-16 h-16 border-4 border-yellow-500 border-t-transparent rounded-full animate-spin"></div>
+
+    <p className="mt-4 text-lg font-semibold text-gray-700">
+      Loading Player...
+    </p>
+
+  </div>
+</div>
+
+)}
+
         {currentBidPlayer && currentBidPlayer.id && (
         <div className="flex flex-col md:flex-row items-center gap-6">
           <img

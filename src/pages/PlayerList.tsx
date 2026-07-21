@@ -6,7 +6,7 @@ import { usePlayer } from '@/context/PlayerContext';
 import { useEffect, useState } from 'react';
 import PlayerService from '@/service/PlayerService';
 import playerCardImg from '../assets/playerCard.jpeg'
-import pcllogo from '../assets/pcllogo.png'
+import soldPng from '../assets/sold.png'
 import PDFCreator from './PDFCreator';
 import TeamService from '@/service/TeamService';
 
@@ -55,7 +55,7 @@ const PlayerList = () => {
     setPlayers([]);
         setIsLoading(true);
         try {
-            let teamId = null;
+            let teamId = selectedTeamId;
             console.log("teamId==GetAllPlayers ",teamId)
             let params = {
                 offset : 0,
@@ -152,7 +152,7 @@ const PlayerList = () => {
 </select>
 
 
-      {/* <PDFCreator playerList={players} teamName={selectedTeamName}/> */}
+      <PDFCreator playerList={players} teamName={selectedTeamName}/>
 
       </div>
 
@@ -226,14 +226,20 @@ const PlayerList = () => {
           className="w-[35%] aspect-[1/1.45] object-cover rounded-[4%]"
         />
       </div>
-
-      {/* <div className="absolute top-[21%] left-[75%] text-left ">
+      {player.bid_amount && (
+        <>
+      <div className="absolute top-[15%] left-[70%] text-left ">
        <img
-        src={pcllogo}
+        src={soldPng}
         alt={'img'}
-        className="w-[70%] h-[70%] object-cover rounded-[4%]"
+        className="w-[65%] aspect-[1.3/3] object-cover rounded-[4%]"
       />
-      </div> */}
+      </div>
+      <div className="absolute top-[32%] left-[73%] w-[13%] text-left text-red font-bold text-[15px]">
+        {player.bid_amount}
+      </div>
+      </>
+      )}
 
       <div className="absolute top-[4%] left-[6%] w-[13%] text-left text-green font-bold text-[35px]">
         {player.id}

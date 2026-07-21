@@ -1,8 +1,6 @@
-import React, { useEffect, useRef } from "react";
+import React, { useEffect } from "react";
 import confetti from "canvas-confetti";
-import congratsJif from '../assets/congratulations.gif';
-import { BACKEND_URL } from "../constants";
-
+import congratsGif from "../assets/congratulations.gif";
 
 interface Props {
   open: boolean;
@@ -10,181 +8,159 @@ interface Props {
   onClose: () => void;
 }
 
-const jifStyle : React.CSSProperties = {
-height: "8rem",
-width: "20rem",
-padding: "10px",
-
-}
-
-const overlay: React.CSSProperties = {
-  position: "fixed",
-  top: 0,
-  left: 0,
-  width: "100%",
-  height: "100%",
-  background: "rgba(0,0,0,0.6)",
-  display: "flex",
-  justifyContent: "center",
-  alignItems: "center",
-  zIndex: 1000,
-};
-
-const popUpStyle: React.CSSProperties = {
-  background: "#fff",
-  padding: "20px",
-  borderRadius: "12px",
-  textAlign: "center",
-  width: "500px",
-  position: "relative",
-  animation: "scaleUp 0.3s ease",
-};
-
-const closeButtonStyle: React.CSSProperties = {
-  cursor: "pointer",
-  border: "none",
-  background: "transparent",
-  fontSize: "18px",
-  fontWeight: "bold",
-};
-
 const CelebrationPopup: React.FC<Props> = ({ open, data, onClose }) => {
-
-
-  //    const popRef = useRef<HTMLAudioElement | null>(null);
-  // const clapRef = useRef<HTMLAudioElement | null>(null);
-
-  // 🔊 Initialize audio once
-  // useEffect(() => {
-  //   popRef.current = new Audio("/pop.mp3");
-  //   clapRef.current = new Audio("/clap_sm.mp3");
-
-  //   if (popRef.current) popRef.current.volume = 0.6;
-  //   if (clapRef.current) clapRef.current.volume = 0.6;
-  // }, []);
-
-
-  // 🎉 Effects on popup open
   useEffect(() => {
-    if (open) {
+    if (!open) return;
 
-      // 🔊 PLAY SOUND (safe)
-    //   const pop = new Audio("/pop.mp3");
-    // //   pop.volume = 1;
-    //     pop.play();
+    // Center blast
+    confetti({
+      particleCount: 120,
+      spread: 100,
+      origin: { y: 0.6 },
+    });
 
-    //   setTimeout(() => {
-    //     const clap = new Audio("/clap_sm.mp3");
-    //     // clap.volume = 1;
-    //     clap.play();
-    //   }, 150);
+    // Fireworks
+    const duration = 2500;
+    const end = Date.now() + duration;
 
-      // 💥 CENTER BLAST
+    const firework = () => {
       confetti({
-        particleCount: 120,
-        spread: 100,
-        origin: { y: 0.6 },
+        particleCount: 6,
+        angle: 90,
+        spread: 30,
+        startVelocity: 45,
+        gravity: 0.8,
+        ticks: 200,
+        origin: {
+          x: Math.random(),
+          y: 1,
+        },
       });
 
-      // 🎇 FIREWORK ROCKETS
-      const duration = 2500;
-      const end = Date.now() + duration;
+      if (Date.now() < end) {
+        setTimeout(firework, 250);
+      }
+    };
 
-      const firework = () => {
-        confetti({
-          particleCount: 6,
-          angle: 90,
-          spread: 30,
-          startVelocity: 45,
-          gravity: 0.8,
-          ticks: 200,
-          origin: {
-            x: Math.random(),
-            y: 1,
-          },
-        });
+    firework();
 
-        if (Date.now() < end) {
-          setTimeout(firework, 250);
-        }
-      };
+    // Top blast
+    setTimeout(() => {
+      confetti({
+        particleCount: 80,
+        spread: 120,
+        origin: { y: 0.2 },
+      });
+    }, 500);
 
-      firework();
+    const timer = setTimeout(() => {
+      onClose();
+    }, 8000);
 
-      // 🎆 TOP EXPLOSION
-      setTimeout(() => {
-        confetti({
-          particleCount: 80,
-          spread: 120,
-          origin: { y: 0.2 },
-        });
-      }, 500);
-
-      // ⏱ AUTO CLOSE
-      const timer = setTimeout(() => {
-        onClose();
-      }, 8000);
-
-      return () => clearTimeout(timer);
-    }
-  }, [open]);
+    return () => clearTimeout(timer);
+  }, [open, onClose]);
 
   if (!open) return null;
 
   return (
-    <div style={overlay}>
-      <div style={popUpStyle}>
+    <>
+      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
 
-        <div style={{ textAlign: "right" }}>
-          <button style={closeButtonStyle} onClick={onClose}>X</button>
-        </div>
+        <div className="relative w-full max-w-lg overflow-hidden rounded-3xl bg-white shadow-2xl animate-[popup_.35s_ease]">
 
-        <div>
-              <img src={congratsJif} alt="logo" style={jifStyle} />
+          {/* Gradient Header */}
+          <div className="bg-gradient-to-r from-yellow-400 via-orange-500 to-red-500 h-4"></div>
+
+          {/* Close Button */}
+          <button
+            onClick={onClose}
+            className="absolute right-4 top-4 h-9 w-9 rounded-full bg-gray-100 hover:bg-red-500 hover:text-white transition-all duration-300 flex items-center justify-center text-lg font-bold"
+          >
+            ✕
+          </button>
+
+          {/* Content */}
+          <div className="px-8 py-8 text-center">
+
+            {/* GIF */}
+            <img
+              src={congratsGif}
+              alt="Congratulations"
+              className="mx-auto w-72 max-w-full"
+            />
+
+            {/* Team */}
+            <div className="mt-6 flex flex-col items-center gap-4 sm:flex-row sm:justify-center">
+
+              <img
+                src={`https://storage.googleapis.com/rajas_pl/${data?.team_logo}`}
+                alt={data?.team_name}
+                className="h-24 w-24 rounded-2xl border-4 border-yellow-400 object-cover shadow-lg"
+              />
+
+              <div className="text-center sm:text-left">
+
+                <p className="text-gray-500 uppercase tracking-widest text-sm">
+                  Winner
+                </p>
+
+                <h2 className="text-4xl font-extrabold text-gray-800">
+                  {data?.team_name}
+                </h2>
+
+              </div>
+
             </div>
 
-        <div style={{ display: "flex", justifyContent: "center", alignItems: "center" }}>
-            
+            {/* Title */}
+            <div className="mt-8">
 
+              <h1 className="text-3xl font-black text-yellow-600">
+                🏆 Auction Completed 🏆
+              </h1>
 
-          <img
-            src={`https://storage.googleapis.com/rajas_pl/${data?.team_logo}`}
-            // src={BACKEND_URL + '/player_images/' + data.team_logo} 
-            alt="logo"
-            style={{ width: "5rem", height: "5rem", borderRadius: "8px" }}
-          />
+              <p className="mt-3 text-lg text-gray-600">
+                Congratulations!
+              </p>
 
-          <span
-            style={{
-              padding: "10px",
-              fontWeight: "bold",
-              fontSize: "28px",
-              fontFamily: "Georgia, serif",
-            }}
-          >
-            {data?.team_name}
-          </span>
+            </div>
+
+            {/* Decorative Badge */}
+            <div className="mt-8 flex justify-center">
+
+              <div className="rounded-full bg-gradient-to-r from-yellow-400 via-orange-500 to-red-500 px-8 py-3 text-xl font-bold text-white shadow-lg">
+                🎉 🎉
+              </div>
+
+            </div>
+
+          </div>
         </div>
-
-        <h2 style={{ marginTop: "20px" }}>🏆 Completed Auction 🏆 </h2>
-
       </div>
 
-      <style>
-        {`
-          @keyframes scaleUp {
-            from { transform: scale(0.8); opacity: 0; }
-            to { transform: scale(1); opacity: 1; }
+      <style>{`
+        @keyframes popup {
+          0% {
+            transform: scale(.7);
+            opacity: 0;
           }
+          70% {
+            transform: scale(1.05);
+          }
+          100% {
+            transform: scale(1);
+            opacity: 1;
+          }
+        }
 
-          canvas {
-            position: fixed !important;
-            z-index: 2000 !important;
-            pointer-events: none;
-          }
-        `}
-      </style>
-    </div>
+        canvas {
+          position: fixed !important;
+          inset: 0;
+          pointer-events: none;
+          z-index: 9999 !important;
+        }
+      `}</style>
+    </>
   );
 };
 

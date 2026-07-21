@@ -19,6 +19,7 @@ interface props{
 const PDFCreator: React.FC<props> = ({playerList,teamName}) => {
   const [pdfUrl, setPdfUrl] = useState<string | null>(null);
   const cardRef = useRef<HTMLDivElement>(null); // To capture the player card
+  const [isLoading, setIsLoading] = useState(false)
 
 
   const capitalizeFirst = (str: any) => {
@@ -28,6 +29,7 @@ const PDFCreator: React.FC<props> = ({playerList,teamName}) => {
   }
 
   const generatePDF = async () => {
+    setIsLoading(true);
     const pdf = new jsPDF();
     const pageWidth = pdf.internal.pageSize.width;
     const pageHeight = pdf.internal.pageSize.height;
@@ -111,6 +113,21 @@ const PDFCreator: React.FC<props> = ({playerList,teamName}) => {
                  <div style="text-align:left">
                     <p style="margin-top:2px; margin-left:25px; font-size: 21px; color:white; font-weight:bold;">${player.fullname.toUpperCase()}</p>
                 </div>
+
+                ${player.bid_amount ? `
+                <div style="text-align:left";>
+                    <img
+                        src="${soldImg}"
+                        alt="${player.fullname}"
+                        style="width:120px; height:120px; object-fit:cover;margin-left:480px;margin-top:-150px;"
+                    />
+
+                    <p style="margin-top:-60px; margin-left:523px; font-size:12px; color:black; font-weight:bold;">
+                        ${player.bid_amount}
+                    </p>
+                </div>
+                ` : ""}
+
                 
             </div>
         `;
@@ -140,12 +157,29 @@ const PDFCreator: React.FC<props> = ({playerList,teamName}) => {
 
     // Save the PDF
     pdf.save(teamName ? teamName+'.pdf' : "Green Star Cup Players.pdf");
+    setIsLoading(false)
 };
 
  
   return (
     <div>
       {/* <button onClick={generatePDF}>Generate PDF</button> */}
+
+       {isLoading && (
+
+       <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50">
+  <div className="bg-white rounded-2xl shadow-2xl p-8 flex flex-col items-center">
+
+    <div className="w-16 h-16 border-4 border-yellow-500 border-t-transparent rounded-full animate-spin"></div>
+
+    <p className="mt-4 text-lg font-semibold text-gray-700">
+      Please stay on the page...file downloding...
+    </p>
+
+  </div>
+</div>
+
+)}
 
       <Button onClick={generatePDF} className="w-full sm:w-auto h-10 sm:h-12 px-4 sm:px-6 text-sm sm:text-base font-semibold bg-secondary text-secondary-foreground hover:bg-secondary/90 shadow-gold">
         Generate PDF

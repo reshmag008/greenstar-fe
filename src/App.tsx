@@ -14,6 +14,7 @@ import AuctionPlayerPage from "./pages/AuctionControlCenter";
 import PlayerDisplay from "./pages/PlayerDisplay";
 import TeamRegistration from "./pages/TeamRegistration";
 import TeamList from "./pages/TeamList";
+import PlayerAuctionView from "./pages/live";
 
 const queryClient = new QueryClient();
 
@@ -36,6 +37,7 @@ const App = () => (
               <Route path="/player-display" element={<PlayerDisplay/>} />
               <Route path="/team-register" element={<TeamRegistration/>} />
               <Route path="/teams" element={<TeamList/>} />
+              <Route path="/auction-live" element={<PlayerAuctionView/>} />
               
               
             </Routes>

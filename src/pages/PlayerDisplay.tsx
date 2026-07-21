@@ -26,8 +26,13 @@ const PlayerDisplay: React.FC = () => {
   const [allTeams, setAllTeams] = useState<any>([])
     const [showTeams, setShowTeam] = useState(false);
 
+      const [soldCount, setSoldCount] = useState(0);
+    const [unSoldCount, setUnSoldCount] = useState(0);
+    const [pendingCount, setPendingCount] = useState(0);
+
   const isMobile = window.matchMedia("(max-width: 600px)").matches;
   const [player, setPlayer] = useState<any | null>(null);
+  
 
 
 useEffect(() => {
@@ -46,6 +51,7 @@ useEffect(() => {
     }
     console.log("teamComp== ", teamComp)
     GetAllTeams();
+    GetAllPlayers();
     getSoldPlayers();
     if (!data || data === "undefined") {
       setPlayer(null);
@@ -85,6 +91,29 @@ useEffect(() => {
     }
   };
 
+
+
+    const GetAllPlayers = async () => {
+          try {
+              let teamId = null;
+              console.log("teamId==GetAllPlayers ",teamId)
+              let params = {
+                  offset : 0,
+                  teamId : teamId
+              }
+              PlayerService().getAllPlayers(params).then((response:any)=>{
+                  
+                  let playerList = response?.data?.players;
+                  
+                  setSoldCount(response?.data?.soldPlayerCount);
+                  setUnSoldCount(response?.data?.unSoldPlayerCount);
+                  setPendingCount(response?.data?.pendingPlayerCount);
+              })
+          } catch (error) {
+              console.error('Error fetching players:', error);
+          }
+      };
+
    const capitalizeFirst = (str: any) => {
     if (!str) return "";
     str = str.toLowerCase();
@@ -105,6 +134,14 @@ useEffect(() => {
     <div
       className="h-screen bg-slate-950 text-white flex flex-col overflow-hidden"
     >
+
+      {openPopUp && 
+      <CelebrationPopup
+          open={openPopUp}
+          data={popUpContent}
+          onClose={() => setOpenPopUp(false)}
+        />
+      }
       {/* ================= HEADER ================= */}
 
       <header className="flex-shrink-0 bg-gradient-to-r from-blue-900 via-indigo-900 to-purple-900 border-b border-slate-700">
@@ -115,20 +152,20 @@ useEffect(() => {
           <div className="bg-white/10 rounded-xl p-3 md:p-5 text-center">
             <Users className="mx-auto text-yellow-400" />
             <p className="text-xs md:text-base mt-2">
-              Pending
+              Sold
             </p>
             <p className="text-2xl md:text-4xl font-bold">
-              45
+              {soldCount}
             </p>
           </div>
 
           <div className="bg-white/10 rounded-xl p-3 md:p-5 text-center">
             <Trophy className="mx-auto text-green-400" />
             <p className="text-xs md:text-base mt-2">
-              Total
+              Pending
             </p>
             <p className="text-2xl md:text-4xl font-bold">
-              120
+              {pendingCount}
             </p>
           </div>
 
@@ -138,7 +175,7 @@ useEffect(() => {
               Unsold
             </p>
             <p className="text-2xl md:text-4xl font-bold">
-              12
+              {unSoldCount}
             </p>
           </div>
 
@@ -232,11 +269,11 @@ useEffect(() => {
                   <div className="flex justify-between items-center">
 
                     <span className="font-medium">
-                      {team.team_name}
+                      {team.team_name} - ({team.player_count})
                     </span>
 
                     <span className="font-bold text-yellow-400">
-                      {team.max_bid_amount}/{team.total_points} - {team.player_count}/{TOTAL_PLAYER}
+                      {team.max_bid_amount}/{team.total_points}
                     </span>
 
                   </div>
