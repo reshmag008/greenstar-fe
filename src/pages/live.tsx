@@ -542,7 +542,19 @@ const [socket, setSocket] = useState<any>(null);
       </div>
     }
 
+{currentCall && currentCall.team_name  && (
+<div className="flex items-center justify-between gradient-hero text-white rounded-xl px-6 py-4 shadow-lg w-full max-w-md">
+  <div>
+    <p className="text-sm text-blue-100">Team</p>
+    <h2 className="text-2xl font-bold">{currentCall.team_name}</h2>
+  </div>
 
+  <div className="text-right">
+    <p className="text-sm text-blue-100">Current Bid</p>
+    <h2 className="text-3xl font-extrabold text-yellow-300">{currentCall.amount}</h2>
+  </div>
+</div>
+)}
 
 
       <div style={teamListContainer}>
